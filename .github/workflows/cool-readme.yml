@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the publish step signs in by itself
       - uses: pedrocatalao/github-cool-readme@909e532bf5d2847b26d156b91c0d086e6e7781ae # v1.8.1
         with:
           # Public-only counting: the workflow's own token reads public data.
@@ -22,6 +24,8 @@ jobs:
           output: ${{ runner.temp }}/cards
       # The cards live on their own branch, as a single commit replaced on each change.
       - name: Publish the cards on the cards branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if ! ls "$RUNNER_TEMP"/cards/*.svg >/dev/null 2>&1; then echo "No cards: they're off"; exit 0; fi
           git fetch --quiet --depth 1 origin cards:refs/remotes/origin/cards 2>/dev/null || true # not there on the first run
@@ -35,4 +39,5 @@ jobs:
             echo "No changes"
             exit 0
           fi
+          gh auth setup-git
           git push --force origin cards
